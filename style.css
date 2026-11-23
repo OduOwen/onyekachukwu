@@ -453,3 +453,36 @@ html, body {
 .rack {
     touch-action: pan-y;
 }
+
+/*bg vid*/
+.video-container {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    z-index: -1;
+}
+
+#background-image {
+    position:absolute;
+    inset: 0;
+    width: 100%;
+    height:100%;
+    object-fit: cover;
+    object-position: center;
+}
+
+.background-video {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    inset:0;
+    opacity: 0;
+    transition: opacity 1.5s ease-in-out;
+}
+
+.background-video.active {
+    opacity: 1;
+}

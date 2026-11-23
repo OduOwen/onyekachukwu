@@ -4,11 +4,50 @@
 
 // One entry per shirt, in the same order as the shirts on the rack (left to right)
 const products = [
-  { name: 'Saint', price: 80, sizes: ['S', 'M', 'L'], image: 'images/saint.png' },
-  { name: 'Burnt Red', price: 140, sizes: ['M', 'L', 'XL'], image: 'images/Lazydev.png' },
+  { name: 'Saint', price: 80, sizes: ['S', 'M', 'L'], image: 'images/saint.png', video:'videos/heaven.mp4'},
+  { name: 'Burnt Red', price: 140, sizes: ['M', 'L', 'XL'], image: 'images/Lazydev.png', video:'videos/red.mp4' },
   { name: 'Evil Angel', price: 110, sizes: ['S', 'M', 'L'], image: 'images/Lazydev.png' },
 ];
 
+
+const backgroundVideo = document.getElementById('background-video')
+function changeBackgroundVideo(index) {
+  const product = products[index];
+
+  backgroundVideo.src = product.video;
+  backgroundVideo.load();
+  backgroundVideo.play();
+}
+
+const backgroundVideos = document.querySelectorAll('.background-video');
+
+let activeVideo = 0;
+
+function changeBackgroundVideo(index) {
+
+    const product = products[index];
+
+    const nextVideo = activeVideo === 0 ? 1 : 0;
+    const currentVideo = activeVideo;
+
+    const video = backgroundVideos[nextVideo];
+
+    video.src = product.video;
+    video.load();
+
+    video.oncanplay = function () {
+
+        video.play();
+
+        video.classList.add('active');
+
+        backgroundVideos[currentVideo].classList.remove('active');
+
+        activeVideo = nextVideo;
+
+        video.oncanplay = null;
+    };
+}
 
 // ============================================
 // 2. VARIABLES THAT REMEMBER THINGS
@@ -63,6 +102,7 @@ function peekGarment(index) {
 
   // Remember which shirt is pulled out
   selected = index;
+  changeBackgroundVideo(index);
 
   // Find the hanger of the pulled-out shirt
   const hanger = garments[index].querySelector('.hanger');
