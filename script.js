@@ -4,29 +4,55 @@
 
 // One entry per shirt, in the same order as the shirts on the rack (left to right)
 const products = [
-  { name: 'Saint', price: 80, sizes: ['S', 'M', 'L'], image: 'images/saint.png', video:'videos/heaven.mp4'},
-  { name: 'Burnt Red', price: 140, sizes: ['M', 'L', 'XL'], image: 'images/Lazydev.png', video:'videos/red.mp4' },
+  { name: 'Saint', price: 80, sizes: ['S', 'M', 'L'], image: 'images/saint.png', video: 'videos/heaven.mp4' },
+  { name: 'Burnt Red', price: 140, sizes: ['M', 'L', 'XL'], image: 'images/Lazydev.png', video: 'videos/red.mp4' },
   { name: 'Evil Angel', price: 110, sizes: ['S', 'M', 'L'], image: 'images/Lazydev.png' },
 ];
 
 
-const backgroundVideo = document.getElementById('background-video')
-function changeBackgroundVideo(index) {
-  const product = products[index];
-
-  backgroundVideo.src = product.video;
-  backgroundVideo.load();
-  backgroundVideo.play();
-}
-
+// Background elements
+const backgroundImage = document.getElementById('background-image');
 const backgroundVideos = document.querySelectorAll('.background-video');
 
 let activeVideo = 0;
 
+
+// ============================================
+// BACKGROUND SWITCHING
+// ============================================
+
 function changeBackgroundVideo(index) {
+
+    // If no shirt is selected, return to default image
+    if (index === null || index === undefined) {
+
+        backgroundVideos.forEach(video => {
+            video.classList.remove('active');
+            video.pause();
+        });
+
+        backgroundImage.classList.remove('hidden');
+
+        return;
+    }
 
     const product = products[index];
 
+    // If the selected shirt has no background video,
+    // show the default image instead
+    if (!product.video) {
+
+        backgroundVideos.forEach(video => {
+            video.classList.remove('active');
+            video.pause();
+        });
+
+        backgroundImage.classList.remove('hidden');
+
+        return;
+    }
+
+    // Alternate between the two video elements
     const nextVideo = activeVideo === 0 ? 1 : 0;
     const currentVideo = activeVideo;
 
@@ -39,15 +65,29 @@ function changeBackgroundVideo(index) {
 
         video.play();
 
+        // Show the new video
         video.classList.add('active');
 
+        // Hide the previous video
         backgroundVideos[currentVideo].classList.remove('active');
 
+        // Stop the previous video
+        backgroundVideos[currentVideo].pause();
+
+        // Hide the default image
+        backgroundImage.classList.add('hidden');
+
+        // Remember which video is currently active
         activeVideo = nextVideo;
 
         video.oncanplay = null;
     };
 }
+
+
+// Show default background when website first loads
+changeBackgroundVideo(null);
+
 
 // ============================================
 // 2. VARIABLES THAT REMEMBER THINGS
@@ -71,37 +111,59 @@ let selectedSize = null;
 // ============================================
 
 // Puts every shirt back to its resting place
-function resetRack() {
+function resetRack(resetBackground = true) {
+
   garments.forEach(function (g) {
+
     // Remove the swing and slide classes from each shirt
     g.classList.remove('peek', 'push-left', 'push-right');
+
   });
 
   // Nothing is pulled out now
-  selected = null
+  selected = null;
+
+  // Return to default background when all shirts are put back
+  if (resetBackground) {
+    changeBackgroundVideo(null);
+  }
+
 }
+
 
 // Pulls out the shirt at position "index" and moves the others aside
 function peekGarment(index) {
-  // First put everything back
-  resetRack();
+
+  // First put everything back visually
+  // false prevents the background from resetting during shirt switching
+  resetRack(false);
 
   // Go through every shirt (g is the shirt, i is its position)
   garments.forEach(function (g, i) {
+
     if (i === index) {
+
       // The tapped shirt swings out
       g.classList.add('peek');
+
     } else if (i < index) {
+
       // Shirts before it slide left
-      g.classList.add('push-left')
+      g.classList.add('push-left');
+
     } else {
+
       // Shirts after it slide right
-      g.classList.add('push-right')
+      g.classList.add('push-right');
+
     }
+
   });
 
   // Remember which shirt is pulled out
   selected = index;
+
+  // Change background to the selected shirt's video
   changeBackgroundVideo(index);
 
   // Find the hanger of the pulled-out shirt
@@ -122,19 +184,29 @@ function peekGarment(index) {
     inline: 'center',
     block: 'nearest'
   });
+
 }
+
 
 // Add a tap listener to every shirt
 garments.forEach(function (g, i) {
+
   g.addEventListener('click', function () {
+
     if (selected === i) {
+
       // Already pulled out, so a second tap opens the popup
       openFullview(i);
+
     } else {
+
       // Not pulled out yet, so a first tap pulls it out
       peekGarment(i);
+
     }
+
   });
+
 });
 
 
@@ -147,6 +219,7 @@ const modal = document.getElementById('modal');
 
 // Fills the popup with product number "i" and shows it
 function openFullview(i) {
+
   // Get the product from the list
   const p = products[i];
 
@@ -160,7 +233,7 @@ function openFullview(i) {
   document.getElementById('modalname').textContent = p.name;
 
   // Write the price into the popup
-  document.getElementById('modalprice').textContent ='$'+ p.price;
+  document.getElementById('modalprice').textContent = '$' + p.price;
 
   // The box that holds the big picture
   const modalimage = document.getElementById('modalimage');
@@ -185,6 +258,7 @@ function openFullview(i) {
 
   // Make one button for each size of this product
   p.sizes.forEach(function (size) {
+
     // Create a new button
     const b = document.createElement('button');
 
@@ -196,6 +270,7 @@ function openFullview(i) {
 
     // When this size button is tapped...
     b.addEventListener('pointerup', function () {
+
       // Remember the chosen size
       selectedSize = size;
 
@@ -206,14 +281,17 @@ function openFullview(i) {
 
       // Highlight only the tapped one
       b.classList.add('selected');
+
     });
 
     // Put the button inside the sizes box
     sizesbox.appendChild(b);
+
   });
 
   // Show the popup
   modal.hidden = false;
+
 }
 
 
@@ -226,20 +304,28 @@ document.getElementById('closebtn').addEventListener('click', function () {
   modal.hidden = true;
 });
 
+
 // Tapping the dark area outside the card closes the popup
 modal.addEventListener('click', function (e) {
+
   // e.target is what was tapped; only close if it was the dark background itself
   if (e.target === modal) {
     modal.hidden = true;
   }
-})
+
+});
+
 
 // Tapping empty space puts the shirts back
 document.addEventListener('click', function (e) {
+
   // If the tap was not on a shirt and not inside the popup...
   if (!e.target.closest('.garment') && !e.target.closest('.modal')) {
+
     resetRack();
+
   }
+
 });
 
 
@@ -248,18 +334,27 @@ document.addEventListener('click', function (e) {
 // ============================================
 
 document.addEventListener('keydown', function (e) {
+
   // Escape key
   if (e.key === 'Escape') {
+
     if (!modal.hidden) {
+
       // Popup is open, so close it
       modal.hidden = true;
+
     } else if (!cartPanel.hidden || !menuPanel.hidden) {
+
       // Close the cart or menu if either one is open
       closePanels();
+
     } else {
+
       // No popup or side panel is open, so put shirts back
       resetRack();
+
     }
+
   }
 
   // Stop here if no shirt is pulled out, or the popup is open
@@ -274,6 +369,7 @@ document.addEventListener('keydown', function (e) {
   if (e.key === 'ArrowLeft' && selected > 0) {
     peekGarment(selected - 1);
   }
+
 });
 
 
@@ -292,8 +388,10 @@ rack.addEventListener('touchstart', function (e) {
   startX = e.touches[0].clientX;
 });
 
+
 // When the finger lifts off...
 rack.addEventListener('touchend', function (e) {
+
   // How far it moved sideways (negative = left, positive = right)
   const diff = e.changedTouches[0].clientX - startX;
 
@@ -305,6 +403,7 @@ rack.addEventListener('touchend', function (e) {
 
   // Pretend that arrow key was pressed, so the keyboard code above does the work
   document.dispatchEvent(new KeyboardEvent('keydown', { key: key }));
+
 });
 
 
@@ -335,15 +434,19 @@ const badge = document.getElementById('cart-count');
 
 // Updates the red circle
 function showCount() {
+
   // Write how many items are in the cart
   badge.textContent = cart.length;
 
   // Hide the circle when the cart is empty
   badge.hidden = cart.length === 0;
+
 }
+
 
 // When "Add to cart" is tapped...
 document.querySelector('.add-btn').addEventListener('click', function () {
+
   // No size picked yet, so ask for one and stop
   if (!selectedSize) {
     alert('Please pick a size');
@@ -361,7 +464,9 @@ document.querySelector('.add-btn').addEventListener('click', function () {
 
   // Close the popup
   document.getElementById('modal').hidden = true;
+
 });
+
 
 // Show the right number when the page first loads
 showCount();
@@ -371,35 +476,49 @@ const cartPanel = document.getElementById('cart-panel');
 // The dark layer behind the menu and cart
 const backdrop = document.getElementById('backdrop');
 
+
 document.querySelector('.cart-btn').addEventListener('click', function () {
+
   renderCart();
+
   cartPanel.hidden = false;
+
   showBackdrop();
+
 });
 
+
 document.getElementById('close-cart').addEventListener('click', function () {
+
   cartPanel.hidden = true;
+
   hideBackdropIfNoPanels();
+
 });
+
 
 
 function renderCart() {
-  const box = document.getElementById('cart-items')
+
+  const box = document.getElementById('cart-items');
+
   let html = '';
+
   let total = 0;
 
   for (let i = 0; i < cart.length; i++) {
+
     const item = cart[i];
-    const product = products.find(function(p){
+
+    const product = products.find(function (p) {
       return p.name === item.id;
+    });
 
-    }
-  );
-  if (!product) continue;
+    if (!product) continue;
 
-  total = total + product.price;
+    total = total + product.price;
 
-  html += `
+    html += `
       <div class="cart-row">
         <img src="${product.image}" alt="">
         <div>
@@ -409,66 +528,109 @@ function renderCart() {
         <button class="remove-btn" onclick="removeItem(${i})">Remove</button>
       </div>
     `;
+
   }
+
   if (cart.length === 0) {
     html = '<p> Your cart is empty </p>';
   }
-  box.innerHTML= html;
+
+  box.innerHTML = html;
+
   document.getElementById('cart-total').textContent = '$' + total;
+
 }
 
+
 function removeItem(i) {
+
   cart.splice(i, 1);
+
   localStorage.setItem('cart', JSON.stringify(cart));
+
   showCount();
+
   renderCart();
+
 }
+
 
 const menuPanel = document.getElementById('menu-panel');
 
+
 // Show the dark background and prevent the page behind it from scrolling
 function showBackdrop() {
+
   backdrop.hidden = false;
+
   document.body.style.overflow = 'hidden';
+
 }
+
 
 // Hide the dark background only when both side panels are closed
 function hideBackdropIfNoPanels() {
+
   if (cartPanel.hidden && menuPanel.hidden) {
+
     backdrop.hidden = true;
+
     document.body.style.overflow = '';
+
   }
+
 }
+
 
 // Close both side panels and restore the page
 function closePanels() {
+
   cartPanel.hidden = true;
+
   menuPanel.hidden = true;
+
   backdrop.hidden = true;
+
   document.body.style.overflow = '';
+
 }
+
 
 // Open the menu
 document.getElementById('menu-btn').addEventListener('click', function () {
+
   menuPanel.hidden = false;
+
   showBackdrop();
+
 });
+
 
 // Close with the X
 document.getElementById('close-menu').addEventListener('click', function () {
+
   menuPanel.hidden = true;
+
   hideBackdropIfNoPanels();
+
 });
+
 
 // "Shop" just closes the menu and shows the rack
 document.getElementById('menu-shop').addEventListener('click', function (e) {
+
   e.preventDefault();
+
   menuPanel.hidden = true;
+
   hideBackdropIfNoPanels();
+
 });
 
 
 // Tapping the dark background closes the menu and cart
 backdrop.addEventListener('click', function () {
+
   closePanels();
+
 });
