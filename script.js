@@ -6,7 +6,7 @@
 const products = [
   { name: 'Saint', price: 80, sizes: ['S', 'M', 'L'], image: 'images/saint.png', video: 'videos/heaven.mp4' },
   { name: 'Burnt Red', price: 140, sizes: ['M', 'L', 'XL'], image: 'images/Lazydev.png', video: 'videos/red.mp4' },
-  { name: 'Evil Angel', price: 110, sizes: ['S', 'M', 'L'], image: 'images/Lazydev.png' },
+  { name: 'Evil Angel', price: 110, sizes: ['S', 'M', 'L'], image: 'images/by.png',video:'videos/dark.mp4' },
 ];
 
 

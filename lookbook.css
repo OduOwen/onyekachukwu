@@ -5,8 +5,8 @@
 }
 
 body {
-    background: #0d0d0d;
-    color: #fff;
+    background: #ffffff;
+    color: #000000;
     font-family: 'Cormorant Garamond', serif;
     overflow: hidden;
 }
@@ -31,7 +31,7 @@ body {
 .back img{
     width: 22px;
     height:auto;
-    filter: brightness(0) invert(1);
+    filter: brightness(1) invert(0);
 }
 
 .lb-title {
